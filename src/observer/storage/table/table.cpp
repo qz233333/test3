@@ -297,3 +297,29 @@ RC Table::sync()
 {
   return engine_->sync();
 }
+RC Table::drop(const char *base_dir,const char *table_name){
+  RC rc = sync();
+  if(rc != RC::SUCCESS) return rc;
+  std::string table_file_path = table_meta_file(base_dir,table_name);
+  if(unlink(table_file_path.c_str()) != 0){
+    LOG_ERROR("Failed to remove data file=%d",table_file_path.c_str(),errno);
+    return RC::IOERR_UNLINK;
+  }
+   std::string data_file = table_data_file(base_dir,table_name);
+   if(unlink(data_file.c_str())!= 0){
+    LOG_ERROR("Failed to remove data file%s,erro=%d",data_file.c_str(),errno);
+    return RC::IOERR_UNLINK;
+   }
+  const int index_num = table_meta_.index_num();
+  for(int i = 0;i < index_num;i++){
+    ((BplusTreeIndex*)indexes_[i])->close();
+    const IndexMeta* index_meta = table_meta_.index(i);
+    std::string base_dir_str(base_dir);
+    std::string index_file = table_index_file(base_dir_str.c_str(), table_name, index_meta->name());
+    if(unlink(index_file.c_str()) != 0){
+      LOG_ERROR("Failed to remove index file=%s,errno=%d",index_file.c_str(),errno);
+      return RC::IOERR_UNLINK;
+    }
+  }
+  return RC::SUCCESS;
+}

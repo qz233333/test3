@@ -120,9 +120,11 @@ public:
   LobFileHandler *lob_handler() const { return lob_handler_; }
 
   RC sync();
+   RC drop(const char *base_dir, const char *table_name);
 
 private:
   RC set_value_to_record(char *record_data, const Value &value, const FieldMeta *field);
+  std::vector<Index*> indexes_;  // 添加索引容器
 
 private:
   // RC init_record_handler(const char *base_dir);

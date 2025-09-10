@@ -91,6 +91,7 @@ enum class RC
 #define DEFINE_RC(name) name,
   DEFINE_RCS
 #undef DEFINE_RC
+ IOERR_UNLINK, 
 };
 
 extern const char *strrc(RC rc);
